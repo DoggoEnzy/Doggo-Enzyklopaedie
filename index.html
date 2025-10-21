@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🐶 Doggo-Enzyklopädie</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 20px;
+      background: linear-gradient(135deg, #f0f9ff, #e6f7ff);
+      color: #2c3e50;
+      line-height: 1.6;
+    }
+    h1 {
+      text-align: center;
+      color: #e74c3c;
+      font-size: 2.4em;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+    .subtitle {
+      text-align: center;
+      color: #7f8c8d;
+      font-style: italic;
+      margin-bottom: 30px;
+      font-size: 1.1em;
+    }
+    .search-container {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    #searchInput {
+      padding: 14px;
+      width: 65%;
+      font-size: 18px;
+      border: 2px solid #3498db;
+      border-radius: 30px;
+      box-shadow: 0 4px 10px rgba(52, 152, 219, 0.2);
+      outline: none;
+      transition: all 0.3s;
+    }
+    #searchInput:focus {
+      border-color: #2980b9;
+      box-shadow: 0 0 15px rgba(41, 128, 185, 0.4);
+    }
+    #searchBtn {
+      padding: 14px 28px;
+      font-size: 18px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      margin-left: 10px;
+      transition: background 0.3s;
+    }
+    #searchBtn:hover {
+      background-color: #2980b9;
+    }
+    .results {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      overflow: hidden;
+    }
+    .result-item {
+      padding: 18px 24px;
+      border-bottom: 1px solid #eee;
+      transition: background 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .result-item:hover {
+      background-color: #f0f7ff;
+    }
+    .result-item h3 {
+      margin: 0 0 6px 0;
+      color: #2c3e50;
+      font-size: 1.3em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .result-item .translation {
+      font-size: 14px;
+      color: #7f8c8d;
+      font-style: italic;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .result-item .path {
+      font-size: 14px;
+      color: #7f8c8d;
+      margin-bottom: 6px;
+      font-style: italic;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .path span {
+      color: #3498db;
+      font-weight: 600;
+    }
+    .tag {
+      display: inline-block;
+      background: #e0f7fa;
+      color: #0277bd;
+      padding: 3px 10px;
+      border-radius: 16px;
+      font-size: 12px;
+      margin-right: 4px;
+      margin-bottom: 4px;
+      border: 1px solid #b2ebf2;
+    }
+    .no-results {
+      text-align: center;
+      padding: 60px;
+      color: #95a5a6;
+      font-style: italic;
+      font-size: 1.1em;
+      background: #f8f9fa;
+      border-radius: 16px;
+    }
+    .icon {
+      font-size: 1.5em;
+      margin-right: 8px;
+    }
+    .doggo-icon {
+      font-size: 1.8em;
+      margin-right: 10px;
+    }
+    .start-page {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      padding: 30px;
+      text-align: center;
+    }
+    .start-page h2 {
+      color: #e74c3c;
+      margin-bottom: 15px;
+    }
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .category-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f0f7ff;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #d0e7ff;
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+    .category-item:hover {
+      transform: translateY(-3px);
+      background: #e0f0ff;
+    }
+    .category-item .icon {
+      font-size: 1.6em;
+    }
+    .category-item strong {
+      font-size: 1.1em;
+      color: #2c3e50;
+    }
+    .category-item .translation {
+      font-size: 0.9em;
+      color: #7f8c8d;
+      margin: 0;
+      font-style: italic;
+    }
+    @media (max-width: 600px) {
+      .categories-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      }
+      #searchInput {
+        width: 90%;
+        font-size: 16px;
+      }
+      #searchBtn {
+        padding: 12px 24px;
+        font-size: 16px;
+      }
+      .result-item {
+        padding: 14px 18px;
+      }
+      h1 {
+        font-size: 2em;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🐶 Doggo-Enzyklopädie</h1>
+  <p class="subtitle">Finde jeden Doggo – mit Pfad zu allen Überkategorien!</p>
+
+  <!-- Startseite: Übersicht aller Hauptkategorien -->
+  <div class="start-page">
+    <h2>🐾 Alle Doggo-Überkategorien</h2>
+    <p class="subtitle">Klicke auf eine Kategorie, um sie zu suchen oder zu erkunden!</p>
+    
+    <div class="categories-grid">
+      <div class="category-item" onclick="search('Hoppeldoggos')">
+        <span class="icon">🦺</span>
+        <div>
+          <strong>Hoppeldoggos</strong>
+          <p class="translation">Hase</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Rüsseldoggos')">
+        <span class="icon">🦣</span>
+        <div>
+          <strong>Rüsseldoggos</strong>
+          <p class="translation">Elefant</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Hufdoggos')">
+        <span class="icon">🐎</span>
+        <div>
+          <strong>Hufdoggos</strong>
+          <p class="translation">Pferd</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Meeresdoggos')">
+        <span class="icon">🐠</span>
+        <div>
+          <strong>Meeresdoggos</strong>
+          <p class="translation">Seehund</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Meeres-Panzerdoggos')">
+        <span class="icon">🛡️</span>
+        <div>
+          <strong>Meeres-Panzerdoggos</strong>
+          <p class="translation">Meeresschildkröte</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Unpaarhufer-doggos')">
+        <span class="icon">🦣</span>
+        <div>
+          <strong>Unpaarhufer-doggos</strong>
+          <p class="translation">Unpaarhufer</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Langzahnhoppeldoggos')">
+        <span class="icon">🦺</span>
+        <div>
+          <strong>Langzahnhoppeldoggos</strong>
+          <p class="translation">Walross</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Speckhoppeldoggos')">
+        <span class="icon">🦺</span>
+        <div>
+          <strong>Speckhoppeldoggos</strong>
+          <p class="translation">Robbe, Seehund</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Doggos')">
+        <span class="icon">🐕</span>
+        <div>
+          <strong>Doggos</strong>
+          <p class="translation">Alle Doggos</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Robo-doggos')">
+        <span class="icon">🤖</span>
+        <div>
+          <strong>Robo-doggos</strong>
+          <p class="translation">Robo-Doggos</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Mäh-robo-doggo')">
+        <span class="icon">🚜</span>
+        <div>
+          <strong>Mäh-robo-doggo</strong>
+          <p class="translation">Mähroboter</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Flug-robo-doggo')">
+        <span class="icon">🚁</span>
+        <div>
+          <strong>Flug-robo-doggo</strong>
+          <p class="translation">Drohne</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Wischdoggos')">
+        <span class="icon">🧼</span>
+        <div>
+          <strong>Wischdoggos</strong>
+          <p class="translation">Staubsaugroboter</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Buddeldoggo')">
+        <span class="icon">🐾</span>
+        <div>
+          <strong>Buddeldoggo</strong>
+          <p class="translation">Maulwurf</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Scherendoggos')">
+        <span class="icon">✂️</span>
+        <div>
+          <strong>Scherendoggos</strong>
+          <p class="translation">Krebs, Hummer, Languste</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Mähdoggos')">
+        <span class="icon">🌾</span>
+        <div>
+          <strong>Mähdoggos</strong>
+          <p class="translation">Schaf</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Schaufeldoggos')">
+        <span class="icon">⛏️</span>
+        <div>
+          <strong>Schaufeldoggos</strong>
+          <p class="translation">Elch</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Muhdoggos')">
+        <span class="icon">🐮</span>
+        <div>
+          <strong>Muhdoggos</strong>
+          <p class="translation">Kuh</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Langhalsdoggos')">
+        <span class="icon">🦒</span>
+        <div>
+          <strong>Langhalsdoggos</strong>
+          <p class="translation">Giraffe</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Gangreitdoggos')">
+        <span class="icon">🐎</span>
+        <div>
+          <strong>Gangreitdoggos</strong>
+          <p class="translation">Pferd</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Sauerbratendoggos')">
+        <span class="icon">🐴</span>
+        <div>
+          <strong>Sauerbratendoggos</strong>
+          <p class="translation">Pony</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('I-A-Doggos')">
+        <span class="icon">🦓</span>
+        <div>
+          <strong>I-A-Doggos</strong>
+          <p class="translation">Esel</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Einhöckerdoggos')">
+        <span class="icon">🐪</span>
+        <div>
+          <strong>Einhöckerdoggos</strong>
+          <p class="translation">Dromedar</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Zweihöckerdoggos')">
+        <span class="icon">🐫</span>
+        <div>
+          <strong>Zweihöckerdoggos</strong>
+          <p class="translation">Kamel</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Kleine Ohrspuckdoggos')">
+        <span class="icon">🦙</span>
+        <div>
+          <strong>Kleine Ohrspuckdoggos</strong>
+          <p class="translation">Alpaka</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Wollkleinohrspuckdoggos')">
+        <span class="icon">🧶</span>
+        <div>
+          <strong>Wollkleinohrspuckdoggos</strong>
+          <p class="translation">Alpaka mit viel Frisur und viel Fell</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Große Ohrspuckdoggos')">
+        <span class="icon">🦙</span>
+        <div>
+          <strong>Große Ohrspuckdoggos</strong>
+          <p class="translation">Lama</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Nuss-Puscheldoggos')">
+        <span class="icon">🐿️</span>
+        <div>
+          <strong>Nuss-Puscheldoggos</strong>
+          <p class="translation">Eichhörnchen</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Kuschel-Bambus-Doggo')">
+        <span class="icon">🐼</span>
+        <div>
+          <strong>Kuschel-Bambus-Doggo</strong>
+          <p class="translation">Panda</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Revolverdoggos')">
+        <span class="icon">🦈</span>
+        <div>
+          <strong>Revolverdoggos</strong>
+          <p class="translation">Hai</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Haus-Miau-doggos')">
+        <span class="icon">🐱</span>
+        <div>
+          <strong>Haus-Miau-doggos</strong>
+          <p class="translation">Hauskatze</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Raub-Miau-doggos')">
+        <span class="icon">🐆</span>
+        <div>
+          <strong>Raub-Miau-doggos</strong>
+          <p class="translation">Raubkatzen</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Flugdoggos')">
+        <span class="icon">✈️</span>
+        <div>
+          <strong>Flugdoggos</strong>
+          <p class="translation">Vögel</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Sturzflugdoggos')">
+        <span class="icon">🚀</span>
+        <div>
+          <strong>Sturzflugdoggos</strong>
+          <p class="translation">Flughund</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Kackflugdoggos')">
+        <span class="icon">🐦</span>
+        <div>
+          <strong>Kackflugdoggos</strong>
+          <p class="translation">Taube</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Segelflugdoggos')">
+        <span class="icon">🦅</span>
+        <div>
+          <strong>Segelflugdoggos</strong>
+          <p class="translation">Adler und andere Greifvögel</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Plank-Doggos')">
+        <span class="icon">🪵</span>
+        <div>
+          <strong>Plank-Doggos</strong>
+          <p class="translation">Dackel</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Panzerdoggos')">
+        <span class="icon">🛡️</span>
+        <div>
+          <strong>Panzerdoggos</strong>
+          <p class="translation">Schildkröte</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Doggo-Doggos')">
+        <span class="icon">🐕</span>
+        <div>
+          <strong>Doggo-Doggos</strong>
+          <p class="translation">Hunde</p>
+        </div>
+      </div>
+      <div class="category-item" onclick="search('Probejudgy')">
+        <span class="icon">🦝</span>
+        <div>
+          <strong>Probejudgy</strong>
+          <p class="translation">Waschbär</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="search-container">
+    <input type="text" id="searchInput" placeholder="Suche nach einem Doggo (z. B. 'Waschbär')..." />
+    <button id="searchBtn">🔍 Suchen</button>
+  </div>
+
+  <div class="results" id="results"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.6.2/fuse.min.js"></script>
+  <script>
+    // 🐶 Doggo-Enzyklopädie mit allen deinen Übersetzungen
+    const mindmapData = [
+      {
+        id: "k01",
+        title: "Doggos",
+        parent: null,
+        keywords: ["Doggo", "Alle Doggos"],
+        icon: "🐕",
+        translation: "Alle Doggos"
+      },
+      {
+        id: "k02",
+        title: "Hoppeldoggos",
+        parent: "k01",
+        keywords: ["Hoppel", "Springer", "Bewegung"],
+        icon: "🦺",
+        translation: "Hase"
+      },
+      {
+        id: "k03",
+        title: "Speckhoppeldoggos",
+        parent: "k02",
+        keywords: ["Speck", "Fett", "Hoppel"],
+        icon: "🦺",
+        translation: "Robbe, Seehund"
+      },
+      {
+        id: "k04",
+        title: "Langzahnhoppeldoggos",
+        parent: "k02",
+        keywords: ["Langzahn", "Hoppel", "Zähne"],
+        icon: "🦷",
+        translation: "Walross"
+      },
+      {
+        id: "k05",
+        title: "Meeres-Hoppeldoggos",
+        parent: "k02",
+        keywords: ["Meer", "Hoppel", "Wasser"],
+        icon: "🌊",
+        translation: "Seehund"
+      },
+      {
+        id: "k06",
+        title: "U-Boot-doggos",
+        parent: "k05",
+        keywords: ["U-Boot", "Unterwasser", "Meer"],
+        icon: "🚤",
+        translation: "Seehund"
+      },
+      {
+        id: "k07",
+        title: "Revolverdoggos",
+        parent: "k01",
+        keywords: ["Revolver", "Waffe", "Action"],
+        icon: "🦈",
+        translation: "Hai"
+      },
+      {
+        id: "k08",
+        title: "Mäh-robo-doggo",
+        parent: "k01",
+        keywords: ["Robo", "Mähen", "Maschine"],
+        icon: "🚜",
+        translation: "Mähroboter"
+      },
+      {
+        id: "k09",
+        title: "Flecktarn-robo-doggo",
+        parent: "k08",
+        keywords: ["Flecktarn", "Tarnung", "Robo"],
+        icon: " camouflage",
+        translation: "Drohne Militär mit Camouflage"
+      },
+      {
+        id: "k10",
+        title: "Flug-robo-doggo",
+        parent: "k08",
+        keywords: ["Flug", "Robo", "Luft"],
+        icon: "🚁",
+        translation: "Drohne"
+      },
+      {
+        id: "k11",
+        title: "Wischdoggos",
+        parent: "k01",
+        keywords: ["Wischen", "Sauber", "Reinigung"],
+        icon: "🧼",
+        translation: "Staubsaugroboter"
+      },
+      {
+        id: "k12",
+        title: "Hyka",
+        parent: "k01",
+        keywords: ["Hyka", "Geheimnis", "Mysterium"],
+        icon: "🔍",
+        translation: "Geheimnis-Doggos"
+      },
+      {
+        id: "k13",
+        title: "Raub-Miau-doggos",
+        parent: "k01",
+        keywords: ["Raub", "Miau", "Katze"],
+        icon: "🐱",
+        translation: "Raubkatzen"
+      },
+      {
+        id: "k14",
+        title: "Meeres-Panzerdoggos",
+        parent: "k01",
+        keywords: ["Meer", "Panzer", "Schutz"],
+        icon: "🛡️",
+        translation: "Meeresschildkröte"
+      },
+      {
+        id: "k15",
+        title: "Scherendoggos",
+        parent: "k01",
+        keywords: ["Scheren", "Schere", "Haare"],
+        icon: "✂️",
+        translation: "Krebs, Hummer, Languste"
+      },
+      {
+        id: "k16",
+        title: "Robo-doggos",
+        parent: "k01",
+        keywords: ["Robo", "Maschine", "Technik"],
+        icon: "🤖",
+        translation: "Robo-Doggos"
+      },
+      {
+        id: "k17",
+        title: "Kurzrüssel-doggos",
+        parent: "k01",
+        keywords: ["Kurz", "Rüssel", "Nase"],
+        icon: "👃",
+        translation: "Tapir"
+      },
+      {
+        id: "k18",
+        title: "Miaudoggos",
+        parent: "k01",
+        keywords: ["Miau", "Katze", "Laut"],
+        icon: "😾",
+        translation: "Hauskatze"
+      },
+      {
+        id: "k19",
+        title: "Meeresdoggos",
+        parent: "k01",
+        keywords: ["Meer", "Wasser", "Tiere"],
+        icon: "🐠",
+        translation: "Seehund"
+      },
+      {
+        id: "k20",
+        title: "Nuss-Puscheldoggos",
+        parent: "k01",
+        keywords: ["Nuss", "Puschen", "Spiel"],
+        icon: "🥜",
+        translation: "Eichhörnchen"
+      },
+      {
+        id: "k21",
+        title: "Hufdoggos",
+        parent: "k01",
+        keywords: ["Huf", "Pferd", "Laufen"],
+        icon: "🐎",
+        translation: "Pferd"
+      },
+      {
+        id: "k22",
+        title: "Reitdoggos",
+        parent: "k01",
+        keywords: ["Reiten", "Pferd", "Reiter"],
+        icon: "🐎",
+        translation: "Pferd"
+      },
+      {
+        id: "k23",
+        title: "Gangreitdoggos",
+        parent: "k22",
+        keywords: ["Gang", "Reiten", "Bewegung"],
+        icon: "🚶",
+        translation: "Pferd"
+      },
+      {
+        id: "k24",
+        title: "I-A-Doggos",
+        parent: "k01",
+        keywords: ["I-A", "Technik", "Kraft"],
+        icon: "⚡",
+        translation: "Esel"
+      },
+      {
+        id: "k25",
+        title: "Sauerbratendoggos",
+        parent: "k01",
+        keywords: ["Sauerbraten", "Essen", "Gericht"],
+        icon: "🍖",
+        translation: "Pony"
+      },
+      {
+        id: "k26",
+        title: "Haus-Miau-doggos",
+        parent: "k01",
+        keywords: ["Haus", "Miau", "Katze"],
+        icon: "🏠",
+        translation: "Hauskatze"
+      },
+      {
+        id: "k27",
+        title: "Unpaarhufer-doggos",
+        parent: "k01",
+        keywords: ["Unpaarhufer", "Hufe", "Tiere"],
+        icon: "🦣",
+        translation: "Unpaarhufer"
+      },
+      {
+        id: "k28",
+        title: "Rüsseldoggos",
+        parent: "k01",
+        keywords: ["Rüssel", "Nase", "Groß"],
+        icon: "🦣",
+        translation: "Elefant"
+      },
+      {
+        id: "k29",
+        title: "Plank-Doggos",
+        parent: "k01",
+        keywords: ["Plank", "Brett", "Schwimmen"],
+        icon: "🪵",
+        translation: "Dackel"
+      },
+      {
+        id: "k30",
+        title: "Panzerdoggos",
+        parent: "k01",
+        keywords: ["Panzer", "Schutz", "Stark"],
+        icon: "🛡️",
+        translation: "Schildkröte"
+      },
+      {
+        id: "k31",
+        title: "Buddeldoggo",
+        parent: "k01",
+        keywords: ["Buddeln", "Erde", "Spiel"],
+        icon: " digging",
+        translation: "Maulwurf"
+      },
+      {
+        id: "k32",
+        title: "Mähdoggos",
+        parent: "k01",
+        keywords: ["Mähen", "Gras", "Schnitt"],
+        icon: "🌾",
+        translation: "Schaf"
+      },
+      {
+        id: "k33",
+        title: "Schaufeldoggos",
+        parent: "k01",
+        keywords: ["Schaufel", "Erde", "Buddeln"],
+        icon: "⛏️",
+        translation: "Elch"
+      },
+      {
+        id: "k34",
+        title: "Muhdoggos",
+        parent: "k01",
+        keywords: ["Muh", "Rind", "Tier"],
+        icon: "🐮",
+        translation: "Kuh"
+      },
+      {
+        id: "k35",
+        title: "Langhalsdoggos",
+        parent: "k01",
+        keywords: ["Langhals", "Hals", "Höhe"],
+        icon: "🦒",
+        translation: "Giraffe"
+      },
+      {
+        id: "k36",
+        title: "Kleine Ohrspuckdoggos",
+        parent: "k01",
+        keywords: ["Klein", "Ohr", "Spucken"],
+        icon: "👂",
+        translation: "Alpaka"
+      },
+      {
+        id: "k37",
+        title: "Ohrspuckdoggos",
+        parent: "k01",
+        keywords: ["Ohr", "Spucken", "Laut"],
+        icon: "👂",
+        translation: "Alpaka"
+      },
+      {
+        id: "k38",
+        title: "Paarhuferdoggos",
+        parent: "k01",
+        keywords: ["Paarhufer", "Hufe", "Tiere"],
+        icon: "🦣",
+        translation: "Paarhufer"
+      },
+      {
+        id: "k39",
+        title: "Spukdoggos",
+        parent: "k01",
+        keywords: ["Spuk", "Geist", "Grusel"],
+        icon: "👻",
+        translation: "Spuk-Doggos"
+      },
+      {
+        id: "k40",
+        title: "Höckerdoggos",
+        parent: "k01",
+        keywords: ["Höcker", "Rücken", "Tier"],
+        icon: "🐪",
+        translation: "Höcker-Doggos"
+      },
+      {
+        id: "k41",
+        title: "Einhöckerdoggos",
+        parent: "k40",
+        keywords: ["Ein", "Höcker", "Rücken"],
+        icon: "🐪",
+        translation: "Dromedar"
+      },
+      {
+        id: "k42",
+        title: "Zweihöckerdoggos",
+        parent: "k40",
+        keywords: ["Zwei", "Höcker", "Rücken"],
+        icon: "🐪",
+        translation: "Kamel"
+      },
+      {
+        id: "k43",
+        title: "Doggo-Doggos",
+        parent: "k01",
+        keywords: ["Doggo", "Doggo", "Doggo"],
+        icon: "🐶",
+        translation: "Hunde"
+      },
+      {
+        id: "k44",
+        title: "Flugdoggos",
+        parent: "k01",
+        keywords: ["Fliegen", "Luft", "Flug"],
+        icon: "✈️",
+        translation: "Vögel"
+      },
+      {
+        id: "k45",
+        title: "Große Ohrspuckdoggos",
+        parent: "k01",
+        keywords: ["Groß", "Ohr", "Spucken"],
+        icon: "👂",
+        translation: "Lama"
+      },
+      {
+        id: "k46",
+        title: "Sturzflugdoggos",
+        parent: "k44",
+        keywords: ["Sturz", "Flug", "Schnell"],
+        icon: "🚀",
+        translation: "Flughund"
+      },
+      {
+        id: "k47",
+        title: "Kackflugdoggos",
+        parent: "k44",
+        keywords: ["Kack", "Flug", "Schnell"],
+        icon: "💩",
+        translation: "Taube"
+      },
+      {
+        id: "k48",
+        title: "Segelflugdoggos",
+        parent: "k44",
+        keywords: ["Segeln", "Flug", "Wind"],
+        icon: "⛵",
+        translation: "Adler und andere Greifvögel"
+      },
+      {
+        id: "k49",
+        title: "Wollkleinohrspuckdoggos",
+        parent: "k01",
+        keywords: ["Woll", "Klein", "Ohr", "Spucken"],
+        icon: "🧶",
+        translation: "Alpaka mit viel Frisur und viel Fell"
+      },
+      {
+        id: "k50",
+        title: "Probejudgy",
+        parent: "k01",
+        keywords: ["Probe", "Judgy", "Waschbär"],
+        icon: "🦝",
+        translation: "Waschbär"
+      }
+    ];
+
+    // Erstelle ein Objekt für schnellen Zugriff
+    const nodeMap = {};
+    mindmapData.forEach(node => {
+      nodeMap[node.id] = node;
+    });
+
+    // Pfad von Knoten zur Wurzel finden
+    function getFullPath(nodeId) {
+      const path = [];
+      let current = nodeMap[nodeId];
+      while (current) {
+        path.unshift(current.title);
+        if (!current.parent) break;
+        current = nodeMap[current.parent];
+      }
+      return path;
+    }
+
+    // Suchfunktion mit Fuse.js
+    const fuse = new Fuse(mindmapData, {
+      keys: ['title', 'keywords', 'translation'],
+      includeScore: true,
+      threshold: 0.3
+    });
+
+    // Suchbutton-Event
+    document.getElementById('searchBtn').addEventListener('click', performSearch);
+    document.getElementById('searchInput').addEventListener('keypress', e => {
+      if (e.key === 'Enter') performSearch();
+    });
+
+    function performSearch() {
+      const query = document.getElementById('searchInput').value.trim();
+      const resultsDiv = document.getElementById('results');
+      resultsDiv.innerHTML = '';
+
+      if (!query) {
+        resultsDiv.innerHTML = '<p class="no-results">Bitte geben Sie einen Suchbegriff ein.</p>';
+        return;
+      }
+
+      const results = fuse.search(query);
+
+      if (results.length === 0) {
+        resultsDiv.innerHTML = '<p class="no-results">Keine Treffer gefunden. Versuchen Sie es mit einem anderen Begriff.</p>';
+        return;
+      }
+
+      results.forEach(result => {
+        const node = result.item;
+        const path = getFullPath(node.id);
+        const pathString = path.join(' → ');
+
+        const resultItem = document.createElement('div');
+        resultItem.className = 'result-item';
+
+        resultItem.innerHTML = `
+          <h3><span class="doggo-icon">${node.icon}</span>${node.title}</h3>
+          <div class="translation">Herkömmliche Bezeichnung: <em>${node.translation}</em></div>
+          <div class="path">Pfad: <span>${pathString}</span></div>
+          <div>
+            <strong>Tags:</strong>
+            ${node.keywords.map(tag => `<span class="tag">${tag}</span>`).join('')}
+          </div>
+        `;
+
+        resultsDiv.appendChild(resultItem);
+      });
+    }
+
+    // Kategorie suchen (für Startseite)
+    function search(category) {
+      document.getElementById('searchInput').value = category;
+      performSearch();
+    }
+
+    // Initialer Suchlauf (optional)
+    // performSearch();
+  </script>
+
+</body>
+</html>
